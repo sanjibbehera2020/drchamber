@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import sendMessage from '../lib/gemini';
 
 interface Message {
   text: string;
@@ -24,19 +23,21 @@ const Chatbot: React.FC = () => {
 
     if (lowerCaseInput.includes('inventory') || lowerCaseInput.includes('product')) {
       botResponseText = await handleDatabaseQuery('inventory');
-    } else if (lowerCaseInput.includes('invoice')) {
+    } else if (lowerCaseInput.includes('invoice') || lowerCaseInput.includes('billing')) {
       botResponseText = await handleDatabaseQuery('invoice');
-    } else if (lowerCaseInput.includes('patient')) {
+    } else if (lowerCaseInput.includes('patient') || lowerCaseInput.includes('customer')) {
       botResponseText = await handleDatabaseQuery('patient');
-    } else if (lowerCaseInput.includes('report') || lowerCaseInput.includes('analytics')) {
+    } else if (lowerCaseInput.includes('report') || lowerCaseInput.includes('analytics') || lowerCaseInput.includes('dashboard')) {
       botResponseText = await handleDatabaseQuery('report');
+    } else if (lowerCaseInput.includes('help') || lowerCaseInput.includes('what can you do') || lowerCaseInput.includes('commands')) {
+      botResponseText = "I can help you with:\n- Inventory management (ask about products)\n- Invoice details (ask about invoices)\n- Patient information (ask about patients)\n- Reports and analytics (ask about reports)\n- General questions about Doctor Care (DRC) app\n\nTry asking: 'Show me inventory', 'What are my invoices?', 'Patient details', or 'Show reports'.";
+    } else if (lowerCaseInput.includes('drchamber') || lowerCaseInput.includes('app') || lowerCaseInput.includes('application') || lowerCaseInput.includes('system')) {
+      botResponseText = "Doctor Care (DRC) is a comprehensive medical clinic management system. It helps with:\n- Real-time inventory tracking\n- Automated invoicing and billing\n- Patient profile management\n- Doctor and staff management\n- Analytics and reporting\n- Transaction logging\n\nYou can navigate using the sidebar: Dashboard, Inventory, Invoices, Patients, Doctors, Reports, Transactions.";
+    } else if (lowerCaseInput.includes('how') || lowerCaseInput.includes('tutorial') || lowerCaseInput.includes('guide')) {
+      botResponseText = "To use Doctor Care (DRC):\n1. Login with your credentials\n2. View dashboard for overview\n3. Manage inventory in the Inventory section\n4. Create and track invoices\n5. Add and manage patient records\n6. View reports for analytics\n\nAsk me about specific features for more details!";
     } else {
-      try {
-        botResponseText = await sendMessage(input);
-      } catch (error) {
-        console.error("Error sending message to GenAI:", error);
-        botResponseText = "Failed to get a response from AI.";
-      }
+      // Provide helpful response for general questions
+      botResponseText = "I'm here to help with Doctor Care (DRC)! I can assist with:\n\n• Inventory management (products, stock levels)\n• Invoice and billing information\n• Patient records and details\n• Reports and analytics\n• General app guidance\n\nTry asking: 'Show me inventory', 'What are my invoices?', 'Patient details', or 'How do I use this app?'";
     }
 
     const botMessage: Message = { text: botResponseText, sender: 'bot' };

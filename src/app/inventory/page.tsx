@@ -51,7 +51,18 @@ const InventoryPage: React.FC = () => {
   useEffect(() => {
     fetch('/api/transactions')
       .then(res => res.json())
-      .then(data => setTransactions(Array.isArray(data) ? data : [])); // Ensure data is an array
+      .then(data => setTransactions(Array.isArray(data) ? data.map((t: unknown) => {
+        const r = t as Record<string, unknown>;
+        return {
+          id: String(r.id ?? ''),
+          product_id: String(r.product_id ?? ''),
+          product_name: String(r.product_name ?? ''),
+          product_type: (r.product_type as 'in' | 'out') || 'in',
+          quantity: Number(r.quantity ?? 0),
+          notes: String(r.notes ?? ''),
+          date: String(r.date ?? ''),
+        } as Transaction;
+      }) : [])); // Ensure data is an array
   }, [refreshTransactions]);
   const [searchTerm, setSearchTerm] = useState("");
   const [showModal, setShowModal] = useState(false);
@@ -616,7 +627,7 @@ const InventoryPage: React.FC = () => {
       )}
       <aside className="w-64 bg-white shadow-lg">
         <nav className="p-6">
-          <h2 className="text-2xl font-bold mb-6 text-blue-600">Dr. Chamber</h2>
+          <h2 className="text-2xl font-bold mb-6 text-blue-600">Doctor Care (DRC)</h2>
           <ul className="space-y-2">
             <li><a href="/dashboard" className="flex items-center p-3 rounded-lg hover:bg-gray-100 transition-colors"><BarChart3 className="mr-3" size={20} />Dashboard</a></li>
             <li><a href="/inventory" className="flex items-center p-3 rounded-lg bg-blue-100 text-blue-700 font-medium"><Package className="mr-3" size={20} />Inventory</a></li>

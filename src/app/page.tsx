@@ -22,7 +22,7 @@ function ChatbotLauncher() {
       {open && (
         <div className="fixed bottom-24 right-8 z-50 bg-white rounded-xl shadow-2xl border border-blue-200 animate-slide-in flex flex-col" style={{ width: 360, height: 500 }}>
           <div className="flex items-center justify-between px-4 py-2 bg-gradient-to-r from-blue-600 to-green-500 text-white rounded-t-xl">
-            <span className="font-bold">GenAI Chatbot</span>
+            <span className="font-bold">Doctor Care AI Assistant</span>
             <button onClick={() => setOpen(false)} className="text-white hover:text-gray-200 text-lg font-bold">×</button>
           </div>
           <div className="flex-1 p-2 overflow-y-auto">
@@ -34,16 +34,16 @@ function ChatbotLauncher() {
   );
 }
 
-// Doctor Care-style logo SVG
+// Doctor Care logo image
 function DrCareLogo({ size = 48 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="24" cy="24" r="22" fill="#1976d2" stroke="#1a237e" strokeWidth="2" />
-      <path d="M24 14v20" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
-      <path d="M14 24h20" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="24" cy="24" r="7" fill="#fff" stroke="#1976d2" strokeWidth="2" />
-      <text x="24" y="29" textAnchor="middle" fontSize="8" fontWeight="bold" fill="#1976d2" fontFamily="sans-serif">DRC</text>
-    </svg>
+    <img
+      src="https://dr-care.org/wp-content/uploads/2025/08/drc_logo.png"
+      alt="Doctor Care (DRC) Logo"
+      width={size}
+      height={size}
+      className="object-contain"
+    />
   );
 }
 
@@ -61,10 +61,9 @@ export default function Home() {
           <nav className="hidden md:flex gap-8 text-gray-700 font-medium">
             <a href="#features" className="hover:text-blue-700 transition">Features</a>
             <a href="#benefits" className="hover:text-blue-700 transition">Benefits</a>
-            <a href="#testimonials" className="hover:text-blue-700 transition">Testimonials</a>
             <a href="#contact" className="hover:text-blue-700 transition">Contact</a>
           </nav>
-          <a href="/dashboard" className="bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold shadow hover:bg-blue-800 transition">Get Started</a>
+          <a href="/login" className="bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold shadow hover:bg-blue-800 transition">Login</a>
         </div>
       </header>
 
@@ -75,9 +74,9 @@ export default function Home() {
         </div>
         <div className="relative z-10 max-w-3xl mx-auto text-center animate-fade-in">
           <DrCareLogo size={64} />
-          <h1 className="text-5xl md:text-6xl font-extrabold mb-6 drop-shadow-lg mt-4">Professional Rehab & Senior Care</h1>
-          <p className="text-xl md:text-2xl mb-8 font-medium text-white/90">Empowering clinics with modern inventory, billing, and patient management.</p>
-          <a href="/dashboard" className="inline-block bg-white text-blue-700 px-10 py-4 rounded-full font-bold text-lg shadow-lg hover:bg-blue-50 transition-all transform hover:scale-105">Try Free Demo</a>
+          <h1 className="text-5xl md:text-6xl font-extrabold mb-6 drop-shadow-lg mt-4">Affordable Rehabilitation Centers in Bhubaneswar</h1>
+          <p className="text-xl md:text-2xl mb-8 font-medium text-white/90">Affordable rehabilitation centers in Bhubaneswar offering expert care, personalized treatment plans, and support for lasting recovery.</p>
+          <a href="/login" className="inline-block bg-white text-blue-700 px-10 py-4 rounded-full font-bold text-lg shadow-lg hover:bg-blue-50 transition-all transform hover:scale-105">Login</a>
           <div className="mt-8 flex flex-wrap justify-center gap-6">
             <div className="bg-white/90 rounded-xl px-6 py-4 shadow flex items-center gap-3">
               <span className="font-semibold text-blue-700">Inventory Management</span>
@@ -141,43 +140,39 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Testimonials Section */}
-      <section id="testimonials" className="py-20 bg-white">
-        <div className="max-w-5xl mx-auto px-6">
-          <h2 className="text-4xl font-bold text-center mb-10 text-blue-800">What Our Users Say</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="bg-blue-50 rounded-xl p-6 shadow text-center">
-              <p className="text-lg italic text-gray-700 mb-4">“Doctor Care has transformed our clinic’s workflow. Inventory and billing are now effortless!”</p>
-              <span className="font-bold text-blue-700">Dr. A. Patel</span>
-              <span className="block text-gray-500 text-sm">Clinic Owner</span>
-            </div>
-            <div className="bg-purple-50 rounded-xl p-6 shadow text-center">
-              <p className="text-lg italic text-gray-700 mb-4">“The analytics and patient management features are a game changer for our team.”</p>
-              <span className="font-bold text-purple-700">Dr. S. Lee</span>
-              <span className="block text-gray-500 text-sm">Medical Director</span>
-            </div>
-            <div className="bg-green-50 rounded-xl p-6 shadow text-center">
-              <p className="text-lg italic text-gray-700 mb-4">“Easy to use, secure, and reliable. Highly recommended for any modern practice.”</p>
-              <span className="font-bold text-green-700">Dr. M. Johnson</span>
-              <span className="block text-gray-500 text-sm">General Practitioner</span>
-            </div>
-          </div>
-        </div>
-      </section>
 
   {/* Floating Chatbot Button & Window */}
   <ChatbotLauncher />
 
       {/* Footer */}
       <footer className="bg-blue-800 text-white py-8 mt-auto">
-        <div className="max-w-7xl mx-auto text-center">
-          <p className="mb-2">&copy; 2025 Doctor Care. All rights reserved.</p>
-          <nav className="flex justify-center gap-6 text-white/80 text-sm">
-            <a href="#features" className="hover:text-white">Features</a>
-            <a href="#benefits" className="hover:text-white">Benefits</a>
-            <a href="#testimonials" className="hover:text-white">Testimonials</a>
-            <a href="#contact" className="hover:text-white">Contact</a>
-          </nav>
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-6">
+            <div>
+              <h3 className="text-lg font-semibold mb-4">Contact Information</h3>
+              <div className="space-y-2 text-sm">
+                <p><strong>Phone:</strong> +91 760 9943 181</p>
+                <p><strong>Email:</strong> connect@dr-care.org</p>
+                <p><strong>Address:</strong> Plot#7, K-7 Kalinga Nagar, Ghatikia Bhubaneswar-03 (Odisha, India)</p>
+                <p><strong>Hours:</strong> Mon - Sat: 8.00-5.00, Sunday: Closed</p>
+              </div>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold mb-4">Quick Links</h3>
+              <nav className="space-y-2 text-sm">
+                <a href="#features" className="hover:text-white block">Features</a>
+                <a href="#benefits" className="hover:text-white block">Benefits</a>
+                <a href="#contact" className="hover:text-white block">Contact</a>
+              </nav>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold mb-4">About Doctor Care (DRC)</h3>
+              <p className="text-sm">Doctor Care (DRC) is a reliable rehabilitation centre that provides multifaceted care to your health and wellness requirements. We assist people young or old to overcome the pain, recover injury and live an active healthy life.</p>
+            </div>
+          </div>
+          <div className="border-t border-white/20 pt-4 text-center">
+            <p>&copy; 2025 Doctor Care (DRC). All rights reserved.</p>
+          </div>
         </div>
       </footer>
     </div>

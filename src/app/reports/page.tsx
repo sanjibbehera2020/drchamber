@@ -152,7 +152,7 @@ export default function Reports() {
       )}
       <aside className="w-64 bg-white shadow-lg">
         <nav className="p-6">
-          <h2 className="text-2xl font-bold mb-6 text-blue-600">Dr. Chamber</h2>
+          <h2 className="text-2xl font-bold mb-6 text-blue-600">Doctor Care (DRC)</h2>
           <ul className="space-y-2">
             <li><a href="/dashboard" className="flex items-center p-3 rounded-lg hover:bg-gray-100"><BarChart3 className="mr-3" size={20} />Dashboard</a></li>
             <li><a href="/inventory" className="flex items-center p-3 rounded-lg hover:bg-gray-100"><Package className="mr-3" size={20} />Inventory</a></li>

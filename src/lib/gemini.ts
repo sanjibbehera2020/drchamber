@@ -5,13 +5,13 @@ const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 
 export default async function sendMessage(message: string): Promise<string> {
   try {
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-1.0-pro" });
     const result = await model.generateContent(message);
     const response = await result.response;
     const text = response.text();
     return text;
   } catch (error) {
     console.error("Error sending message to Gemini API:", error);
-    return "Error: Could not get a response from the chatbot.";
+    throw new Error("Could not get a response from the chatbot.");
   }
 }

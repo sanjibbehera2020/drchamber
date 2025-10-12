@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { AuthProvider } from "../context/AuthContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -13,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Dr. Chamber - Medical Inventory & Invoice Management",
-  description: "Streamline medical operations with our comprehensive inventory and invoice management system.",
+  title: "Doctor Care (DRC) - Medical Inventory & Invoice Management",
+  description: "Affordable rehabilitation centers in Bhubaneswar offering expert care, personalized treatment plans, and support for lasting recovery.",
 };
 
 export default function RootLayout({
@@ -27,7 +28,9 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {children}
+        <AuthProvider>
+          {children}
+        </AuthProvider>
       </body>
     </html>
   );

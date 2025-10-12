@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { BarChart3, Package, FileText, Plus, Edit, Trash2, Search, X, Save, Download, Stethoscope } from 'lucide-react';
+import { BarChart3, Package, FileText, Plus, Edit, Trash2, Search, X, Save, Download, Stethoscope, Printer } from 'lucide-react';
 
 interface InvoiceItem {
   id?: string;
@@ -424,8 +424,8 @@ export default function Invoices() {
     }
   };
 
-  // Status color helper (kept for potential future use) - prefixed to avoid unused-var lint
-  const _getStatusColor = (status: string) => {
+  // Status color helper
+  const getStatusColor = (status: string) => {
     switch (status) {
       case 'Paid': return 'bg-green-100 text-green-800';
       case 'Pending': return 'bg-yellow-100 text-yellow-800';
@@ -470,8 +470,8 @@ export default function Invoices() {
     const printContent = `
       <div style="font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: auto; border: 1px solid #eee; box-shadow: 0 0 10px rgba(0,0,0,0.05);">
         <div style="text-align: center; margin-bottom: 20px;">
-          <img src="/next.svg" alt="Company Logo" style="max-height: 80px; margin-bottom: 10px;" />
-          <h1 style="color: #333; margin: 0;">Dr. Chamber Invoice</h1>
+          <img src="https://dr-care.org/wp-content/uploads/2025/08/drc_logo.png" alt="Doctor Care (DRC) Logo" style="max-height: 80px; margin-bottom: 10px;" />
+          <h1 style="color: #333; margin: 0;">Doctor Care (DRC) Invoice</h1>
         </div>
         <div style="display: flex; justify-content: space-between; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
           <div>
@@ -522,7 +522,7 @@ export default function Invoices() {
       )}
       <aside className="w-64 bg-white shadow-lg">
         <nav className="p-6">
-          <h2 className="text-2xl font-bold mb-6 text-blue-600">Dr. Chamber</h2>
+          <h2 className="text-2xl font-bold mb-6 text-blue-600">Doctor Care (DRC)</h2>
           <ul className="space-y-2">
             <li><a href="/dashboard" className="flex items-center p-3 rounded-lg hover:bg-gray-100 transition-colors"><BarChart3 className="mr-3" size={20} />Dashboard</a></li>
             <li><a href="/inventory" className="flex items-center p-3 rounded-lg hover:bg-gray-100 transition-colors"><Package className="mr-3" size={20} />Inventory</a></li>
@@ -594,25 +594,38 @@ export default function Invoices() {
                       <td className="p-4 text-gray-600">{invoice.date}</td>
                       <td className="p-4 text-gray-900 font-semibold">₹{(parseFloat(invoice.total?.toString() || '0')).toFixed(2)}</td>
                       <td className="p-4">
-                        <button
-                          onClick={() => handleEditInvoice(invoice)}
-                          className="text-blue-500 hover:text-blue-700 mr-3 transition-colors transform hover:scale-110"
-                        >
-                          <Edit size={18} />
-                        </button>
-                        <button
-                          onClick={() => handleDeleteInvoice(invoice.id)}
-                          className="text-red-500 hover:text-red-700 transition-colors transform hover:scale-110 mr-3"
-                        >
-                          <Trash2 size={18} />
-                        </button>
-                        <button
-                          onClick={() => handlePrintInvoice(invoice)}
-                          className="text-gray-500 hover:text-gray-700 transition-colors transform hover:scale-110"
-                          title="Print Invoice"
-                        >
-                          <Download size={18} />
-                        </button>
+                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(invoice.status)}`}>
+                          {invoice.status}
+                        </span>
+                      </td>
+                      <td className="p-4">
+                        <div className="flex items-center space-x-2">
+                          <button
+                            onClick={() => handleEditInvoice(invoice)}
+                            className="text-blue-500 hover:text-blue-700 transition-colors transform hover:scale-110"
+                            title="Edit Invoice"
+                          >
+                            <Edit size={18} />
+                          </button>
+                          <button
+                            onClick={() => {
+                              if (confirm('Are you sure you want to delete this invoice?')) {
+                                handleDeleteInvoice(invoice.id);
+                              }
+                            }}
+                            className="text-red-500 hover:text-red-700 transition-colors transform hover:scale-110"
+                            title="Delete Invoice"
+                          >
+                            <Trash2 size={18} />
+                          </button>
+                          <button
+                            onClick={() => handlePrintInvoice(invoice)}
+                            className="text-gray-500 hover:text-gray-700 transition-colors transform hover:scale-110"
+                            title="Print Invoice"
+                          >
+                            <Printer size={18} />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -640,9 +653,9 @@ export default function Invoices() {
 
       {/* Modal */}
       {showModal && (
-        <div className="fixed inset-0 top-0 left-0 w-full h-full bg-black bg-opacity-50 flex items-center justify-center z-[9999] animate-fade-in"> {/* Added top-0, left-0, w-full, h-full, and increased z-index */}
-          <div className="bg-white rounded-xl p-6 w-full max-w-2xl mx-4 animate-slide-up"> {/* Increased max-w-md to max-w-2xl */}
-            <div className="flex justify-between items-center mb-4">
+        <div className="fixed inset-0 top-0 left-0 w-full h-full bg-black bg-opacity-50 flex items-center justify-center z-[9999] animate-fade-in">
+          <div className="bg-white rounded-xl w-full max-w-2xl mx-4 animate-slide-up max-h-[90vh] flex flex-col">
+            <div className="flex justify-between items-center p-6 pb-4 border-b border-gray-200">
               <h3 className="text-xl font-semibold text-gray-800">
                 {editingInvoice ? 'Edit Invoice' : 'Create New Invoice'}
               </h3>
@@ -654,187 +667,190 @@ export default function Invoices() {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Invoice ID</label>
-                  <input
-                    type="text"
-                    value={formData.invoiceId}
-                    onChange={(e) => setFormData({...formData, invoiceId: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    required
-                    {... (editingInvoice && { readOnly: true, className: "w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 cursor-not-allowed" })}
-                  />
-                  {formErrors.invoiceId && (
-                    <p className="text-red-500 text-xs mt-1">{formErrors.invoiceId}</p>
-                  )}
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Patient</label>
-                  <select
-                    value={formData.patientId}
-                    onChange={(e) => setFormData({...formData, patientId: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    required
-                  >
-                    <option value="">Select Patient</option>
-                    {patients.map(patient => (
-                      <option key={patient.id} value={patient.id}>{patient.name}</option>
-                    ))}
-                  </select>
-                  {formErrors.patientId && (
-                    <p className="text-red-500 text-xs mt-1">{formErrors.patientId}</p>
-                  )}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>
-                  <input
-                    type="date"
-                    value={formData.date}
-                    onChange={(e) => setFormData({...formData, date: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    required
-                  />
-                  {formErrors.date && (
-                    <p className="text-red-500 text-xs mt-1">{formErrors.date}</p>
-                  )}
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-                  <select
-                    value={formData.status}
-                    onChange={(e) => setFormData({...formData, status: e.target.value as 'Paid' | 'Pending' | 'Overdue'})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  >
-                    <option value="Pending">Pending</option>
-                    <option value="Paid">Paid</option>
-                    <option value="Overdue">Overdue</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Itemized Invoice Section */}
-              <div className="border rounded-lg p-4 bg-gray-50">
-                <h4 className="text-lg font-semibold text-gray-800 mb-3">Add/Edit Items</h4>
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+            <div className="flex-1 overflow-y-auto p-6">
+              <form onSubmit={handleSubmit} onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }} className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Item Type</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Invoice ID</label>
+                    <input
+                      type="text"
+                      value={formData.invoiceId}
+                      onChange={(e) => setFormData({...formData, invoiceId: e.target.value})}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      required
+                      {... (editingInvoice && { readOnly: true, className: "w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 cursor-not-allowed" })}
+                    />
+                    {formErrors.invoiceId && (
+                      <p className="text-red-500 text-xs mt-1">{formErrors.invoiceId}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Patient</label>
                     <select
-                      name="item_type"
-                      value={itemForm.item_type}
-                      onChange={handleItemFormChange}
+                      value={formData.patientId}
+                      onChange={(e) => setFormData({...formData, patientId: e.target.value})}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      required
+                    >
+                      <option value="">Select Patient</option>
+                      {patients.map(patient => (
+                        <option key={patient.id} value={patient.id}>{patient.name}</option>
+                      ))}
+                    </select>
+                    {formErrors.patientId && (
+                      <p className="text-red-500 text-xs mt-1">{formErrors.patientId}</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>
+                    <input
+                      type="date"
+                      value={formData.date}
+                      onChange={(e) => setFormData({...formData, date: e.target.value})}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      required
+                    />
+                    {formErrors.date && (
+                      <p className="text-red-500 text-xs mt-1">{formErrors.date}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                    <select
+                      value={formData.status}
+                      onChange={(e) => setFormData({...formData, status: e.target.value as 'Paid' | 'Pending' | 'Overdue'})}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     >
-                      <option value="medicine">Medicine</option>
-                      <option value="doctor_service">Doctor Service</option>
+                      <option value="Pending">Pending</option>
+                      <option value="Paid">Paid</option>
+                      <option value="Overdue">Overdue</option>
                     </select>
                   </div>
-                  {itemForm.item_type === 'medicine' ? (
-                    <div className="md:col-span-2">
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Product</label>
+                </div>
+
+                {/* Itemized Invoice Section */}
+                <div className="border rounded-lg p-4 bg-gray-50">
+                  <h4 className="text-lg font-semibold text-gray-800 mb-3">Add/Edit Items</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Item Type</label>
                       <select
-                        name="product_id"
-                        value={itemForm.product_id}
+                        name="item_type"
+                        value={itemForm.item_type}
                         onChange={handleItemFormChange}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                       >
-                        <option value="">Select Product</option>
-                        {products.map(product => (
-                          <option key={product.id} value={String(product.id)}>{product.name} (₹{product.price.toFixed(2)})</option>
-                        ))}
+                        <option value="medicine">Medicine</option>
+                        <option value="doctor_service">Doctor Service</option>
                       </select>
                     </div>
-                  ) : (
-                    <div className="md:col-span-2">
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Doctor</label>
-                      <select
-                        name="doctor_id"
-                        value={itemForm.doctor_id}
+                    {itemForm.item_type === 'medicine' ? (
+                      <div className="md:col-span-2">
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Product</label>
+                        <select
+                          name="product_id"
+                          value={itemForm.product_id}
+                          onChange={handleItemFormChange}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        >
+                          <option value="">Select Product</option>
+                          {products.map(product => (
+                            <option key={product.id} value={String(product.id)}>{product.name} (₹{product.price.toFixed(2)})</option>
+                          ))}
+                        </select>
+                      </div>
+                    ) : (
+                      <div className="md:col-span-2">
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Doctor</label>
+                        <select
+                          name="doctor_id"
+                          value={itemForm.doctor_id}
+                          onChange={handleItemFormChange}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        >
+                          <option value="">Select Doctor</option>
+                          {doctors.map(doctor => (
+                            <option key={doctor.id} value={String(doctor.id)}>{doctor.name} (₹{doctor.charges.toFixed(2)})</option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
+                      <input
+                        type="number"
+                        name="quantity"
+                        value={itemForm.quantity}
                         onChange={handleItemFormChange}
+                        min="1"
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      >
-                        <option value="">Select Doctor</option>
-                        {doctors.map(doctor => (
-                          <option key={doctor.id} value={String(doctor.id)}>{doctor.name} (₹{doctor.charges.toFixed(2)})</option>
-                        ))}
-                      </select>
+                      />
                     </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={(e) => { e.preventDefault(); handleAddItem(); return false; }}
+                    className="w-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+                  >
+                    Add Item
+                  </button>
+
+                  {formErrors.items && (
+                    <p className="text-red-500 text-xs mt-2 text-center">{formErrors.items}</p>
                   )}
 
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
-                    <input
-                      type="number"
-                      name="quantity"
-                      value={itemForm.quantity}
-                      onChange={handleItemFormChange}
-                      min="1"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    />
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={(e) => { e.preventDefault(); handleAddItem(); return false; }}
-                  className="w-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-medium transition-colors"
-                >
-                  Add Item
-                </button>
-
-                {formErrors.items && (
-                  <p className="text-red-500 text-xs mt-2 text-center">{formErrors.items}</p>
-                )}
-
-                {/* Display current items in invoice */}
-                {invoiceItems.length > 0 && (
-                  <div className="mt-4">
-                    <h5 className="text-md font-semibold text-gray-700 mb-2">Current Items:</h5>
-                    <ul className="space-y-2">
-                      {invoiceItems.map((item, index) => (
-                        <li key={item.id || index} className="flex justify-between items-center bg-white p-3 rounded-lg shadow-sm border border-gray-200">
-                          <span>
-                            {item.item_name} ({item.quantity} x ₹{(item.price).toFixed(2)}) - Type: {item.item_type === 'medicine' ? 'Medicine' : 'Doctor Service'}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveItem(item.id)}
-                            className="text-red-500 hover:text-red-700 ml-3"
-                          >
-                            <X size={16} />
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="text-right mt-4 text-lg font-bold text-gray-900">
-                      Total: ₹{(invoiceItems.reduce((sum, item) => sum + item.quantity * item.price, 0)).toFixed(2)}
+                  {/* Display current items in invoice */}
+                  {invoiceItems.length > 0 && (
+                    <div className="mt-4">
+                      <h5 className="text-md font-semibold text-gray-700 mb-2">Current Items:</h5>
+                      <ul className="space-y-2">
+                        {invoiceItems.map((item, index) => (
+                          <li key={item.id || index} className="flex justify-between items-center bg-white p-3 rounded-lg shadow-sm border border-gray-200">
+                            <span>
+                              {item.item_name} ({item.quantity} x ₹{(item.price).toFixed(2)}) - Type: {item.item_type === 'medicine' ? 'Medicine' : 'Doctor Service'}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveItem(item.id)}
+                              className="text-red-500 hover:text-red-700 ml-3"
+                            >
+                              <X size={16} />
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="text-right mt-4 text-lg font-bold text-gray-900">
+                        Total: ₹{(invoiceItems.reduce((sum, item) => sum + item.quantity * item.price, 0)).toFixed(2)}
+                      </div>
                     </div>
-                  </div>
-                )}
-              </div>
+                  )}
+                </div>
+              </form>
+            </div>
 
-              <div className="flex justify-end space-x-3 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowModal(false)}
-                  className="px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="flex items-center bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-lg font-medium transition-all transform hover:scale-105"
-                >
-                  <Save className="mr-2" size={16} />
-                  {editingInvoice ? 'Update' : 'Create'} Invoice
-                </button>
-              </div>
-            </form>
+            <div className="flex justify-end space-x-3 p-6 pt-4 border-t border-gray-200 bg-white">
+              <button
+                type="button"
+                onClick={() => setShowModal(false)}
+                className="px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                onClick={handleSubmit}
+                className="flex items-center bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-lg font-medium transition-all transform hover:scale-105"
+              >
+                <Save className="mr-2" size={16} />
+                {editingInvoice ? 'Update' : 'Create'} Invoice
+              </button>
+            </div>
           </div>
         </div>
       )}

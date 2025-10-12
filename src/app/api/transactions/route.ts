@@ -7,7 +7,19 @@ export const dynamic = "force-static";
 export async function GET() {
   try {
     const [rows] = await db.query('SELECT * FROM product_transaction');
-    return NextResponse.json(rows);
+    const normalized = (rows as RowDataPacket[]).map(r => {
+      const rec = r as unknown as Record<string, unknown>;
+      return {
+        id: String(rec.id ?? ''),
+        product_id: String(rec.product_id ?? ''),
+        product_name: String(rec.product_name ?? ''),
+        product_type: String(rec.product_type ?? 'in') as 'in' | 'out',
+        quantity: Number(rec.quantity ?? 0),
+        notes: String(rec.notes ?? ''),
+        date: String(rec.date ?? ''),
+      };
+    });
+    return NextResponse.json(normalized);
   } catch (error) {
     return NextResponse.json({ success: false, error: error instanceof Error ? error.message : String(error) }, { status: 500 });
   }
@@ -25,7 +37,17 @@ export async function POST(req: NextRequest) {
     const [insertResult] = await db.query('INSERT INTO product_transaction (product_id, product_name, product_type, quantity, notes, date) VALUES (?, ?, ?, ?, ?, ?)', [product_id, product_name, product_type, quantity, notes, date]);
     const result = insertResult as ResultSetHeader;
     const [newTxRows] = await db.query('SELECT * FROM product_transaction WHERE id = ?', [result.insertId]);
-    const newTransaction = (newTxRows as RowDataPacket[])[0];
+    const r = (newTxRows as RowDataPacket[])[0];
+    const recNew = r as unknown as Record<string, unknown>;
+    const newTransaction = {
+      id: String(recNew.id ?? ''),
+      product_id: String(recNew.product_id ?? ''),
+      product_name: String(recNew.product_name ?? ''),
+      product_type: String(recNew.product_type ?? 'in') as 'in' | 'out',
+      quantity: Number(recNew.quantity ?? 0),
+      notes: String(recNew.notes ?? ''),
+      date: String(recNew.date ?? ''),
+    };
     return NextResponse.json({ success: true, transaction: newTransaction });
   } catch (error) {
     return NextResponse.json({ success: false, error: error instanceof Error ? error.message : String(error) }, { status: 500 });
@@ -77,7 +99,17 @@ export async function PUT(req: NextRequest) {
 
     await db.query(`UPDATE product_transaction SET ${fieldsToUpdate.join(', ')} WHERE id = ?`, [...values, id]);
     const [updatedTxRows] = await db.query('SELECT * FROM product_transaction WHERE id = ?', [id]);
-    const updatedTransaction = (updatedTxRows as RowDataPacket[])[0];
+    const r = (updatedTxRows as RowDataPacket[])[0];
+    const recUpd = r as unknown as Record<string, unknown>;
+    const updatedTransaction = {
+      id: String(recUpd.id ?? ''),
+      product_id: String(recUpd.product_id ?? ''),
+      product_name: String(recUpd.product_name ?? ''),
+      product_type: String(recUpd.product_type ?? 'in') as 'in' | 'out',
+      quantity: Number(recUpd.quantity ?? 0),
+      notes: String(recUpd.notes ?? ''),
+      date: String(recUpd.date ?? ''),
+    };
     return NextResponse.json({ success: true, transaction: updatedTransaction });
   } catch (error) {
     return NextResponse.json({ success: false, error: error instanceof Error ? error.message : String(error) }, { status: 500 });
