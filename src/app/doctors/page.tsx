@@ -247,7 +247,7 @@ export default function Doctors() {
                     <tr key={doctor.id} className="border-b border-gray-200 hover:bg-gray-50 transition-colors animate-slide-up" style={{ animationDelay: `${index * 50}ms` }}>
                       <td className="p-4 text-gray-900 font-medium">{doctor.name}</td>
                       <td className="p-4 text-gray-600">{doctor.speciality}</td>
-                      <td className="p-4 text-gray-600">{doctor.charges !== undefined && doctor.charges !== null ? `$${parseFloat(doctor.charges as any).toFixed(2)}` : 'N/A'}</td>
+                      <td className="p-4 text-gray-600">{doctor.charges !== undefined && doctor.charges !== null ? `₹${Number(doctor.charges).toFixed(2)}` : 'N/A'}</td>
                       <td className="p-4 text-gray-600">{doctor.email}</td>
                       <td className="p-4 text-gray-900">{doctor.phone}</td>
                       <td className="p-4">

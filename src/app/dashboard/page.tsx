@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { BarChart3, Package, FileText, DollarSign, Plus, FilePlus, Users, AlertTriangle, Stethoscope } from 'lucide-react';
 import Chatbot from '../../../src/components/Chatbot';
 
-const INR_CONVERSION_RATE = 83.0; // 1 USD = 83 INR (placeholder)
+// Prices are stored in INR now; no client-side USD conversion.
 
 export default function Dashboard() {
   const [stats, setStats] = useState({
@@ -78,7 +78,7 @@ export default function Dashboard() {
                 <DollarSign className="text-yellow-500 mr-4" size={32} />
                 <div>
                   <h3 className="text-lg font-semibold text-gray-700">Total Revenue</h3>
-                  <p className="text-3xl font-bold text-gray-900">₹{(stats.totalRevenue ?? 0 * INR_CONVERSION_RATE).toFixed(2)}</p>
+                  <p className="text-3xl font-bold text-gray-900">₹{(Number(stats.totalRevenue) ?? 0).toFixed(2)}</p>
                 </div>
               </div>
             </div>

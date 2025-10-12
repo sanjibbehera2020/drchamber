@@ -22,7 +22,7 @@ interface Transaction {
   date: string;
 }
 
-const INR_CONVERSION_RATE = 83.0; // 1 USD = 83 INR (placeholder)
+// Prices are stored in INR now; no client-side USD conversion.
 
 const InventoryPage: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
@@ -32,7 +32,18 @@ const InventoryPage: React.FC = () => {
   useEffect(() => {
     fetch('/api/products')
       .then(res => res.json())
-      .then(data => setProducts(data.map((product: Product) => ({ ...product, price: parseFloat(product.price as any) })))); // Ensure price is a number
+      .then(data => setProducts(Array.isArray(data) ? data.map((d: unknown) => {
+        const r = d as Record<string, unknown>;
+        return {
+          id: String(r.id ?? ''),
+          name: String(r.name ?? ''),
+          sku: String(r.sku ?? ''),
+          quantity: Number(r.quantity ?? 0),
+          price: Number(r.price ?? 0),
+          expiration_date: typeof r.expiration_date === 'string' ? r.expiration_date : undefined,
+          lot_no: typeof r.lot_no === 'string' ? r.lot_no : undefined,
+        } as Product;
+      }) : [])); // Ensure price is a number
   }, [refreshProducts]); // Added refreshProducts to dependency array
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [refreshTransactions, setRefreshTransactions] = useState(false);
@@ -174,7 +185,7 @@ const InventoryPage: React.FC = () => {
       name: formData.name,
       sku: formData.sku,
       quantity: parseInt(formData.quantity),
-      price: parseFloat(formData.price) / INR_CONVERSION_RATE, // Convert INR to USD for backend
+      price: parseFloat(formData.price), // Stored directly as INR
       expiration_date: formData.expiration_date,
       lot_no: formData.lot_no
     };
@@ -199,8 +210,8 @@ const InventoryPage: React.FC = () => {
         body: JSON.stringify(payload)
       });
       const result = await res.json();
-      if (result.success && result.product) {
-        setProducts(prev => [...prev, { ...result.product, price: parseFloat(result.product.price as any) }]);
+        if (result.success && result.product) {
+        setProducts(prev => [...prev, { ...result.product, price: Number(result.product.price) || 0 }]);
         setRefreshProducts(prev => !prev); // Toggle refreshProducts
       } else {
         setErrorMsg(result.error || 'Failed to add product');
@@ -215,12 +226,7 @@ const InventoryPage: React.FC = () => {
     setTxForm({ ...txForm, [e.target.name]: e.target.value });
   };
 
-  const handleAddTransaction = () => {
-    setEditingTransaction(null);
-    setTxForm({ product: "", product_type: "in", quantity: "", notes: "" });
-    setTxFormErrors({ product: "", product_type: "", quantity: "" }); // Clear errors when adding new transaction
-    setShowTxModal(true);
-  };
+  // handleAddTransaction not needed since UI directly toggles tx modal; removed to satisfy lint
 
   const handleEditTransaction = (transaction: Transaction) => {
     setEditingTransaction(transaction);
@@ -399,7 +405,7 @@ const InventoryPage: React.FC = () => {
           setErrorMsg(result.error || 'Failed to update product quantity after transaction deletion.');
           return;
         }
-      } catch (error) {
+      } catch {
         setErrorMsg('Error updating product quantity after transaction deletion.');
         return;
       }
@@ -472,7 +478,7 @@ const InventoryPage: React.FC = () => {
       product.name,
       product.sku,
       product.quantity,
-      (product.price * INR_CONVERSION_RATE).toFixed(2),
+      (product.price).toFixed(2),
       product.expiration_date || 'N/A',
       product.lot_no || 'N/A',
     ]);
@@ -528,7 +534,7 @@ const InventoryPage: React.FC = () => {
           return;
         }
 
-        const product: any = {};
+        const product: Record<string, string> = {};
         headers.forEach((header, index) => {
           product[header] = values[index];
         });
@@ -542,9 +548,9 @@ const InventoryPage: React.FC = () => {
           name: product.name,
           sku: product.sku,
           quantity: parseInt(product.quantity),
-          price: parseFloat(product.price) / INR_CONVERSION_RATE, // Convert INR to USD for backend
-          expiration_date: product.expiration_date || null,
-          lot_no: product.lot_no || null,
+          price: parseFloat(product.price), // Stored directly as INR
+          expiration_date: product.expiration_date || undefined,
+          lot_no: product.lot_no || undefined,
         });
       }
 
@@ -747,7 +753,7 @@ const InventoryPage: React.FC = () => {
                           {product.quantity}
                         </span>
                       </td>
-                      <td className="p-4 text-gray-900 font-semibold">₹{(product.price * INR_CONVERSION_RATE).toFixed(2)}</td>
+                      <td className="p-4 text-gray-900 font-semibold">₹{(product.price).toFixed(2)}</td>
                       <td className="p-4 text-gray-600">{product.expiration_date || 'N/A'}</td>
                       <td className="p-4 text-gray-600">{product.lot_no || 'N/A'}</td>
                       <td className="p-4">

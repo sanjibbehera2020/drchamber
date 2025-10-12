@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { db } from '../../lib/db';
 import type { RowDataPacket } from 'mysql2';
 
@@ -35,7 +35,7 @@ export async function GET() {
     );
     const salesTrends = (salesTrendRows as RowDataPacket[]).reverse().map(trend => ({
       ...trend,
-      monthlySales: parseFloat(trend.monthlySales || '0'),
+      monthlySales: Number(trend.monthlySales) || 0,
     }));
 
     // Top Products (based on quantity sold)
@@ -53,11 +53,11 @@ export async function GET() {
     );
     const topProducts = (topProductsRows as RowDataPacket[]).map(product => ({
       ...product,
-      revenue: parseFloat(product.revenue || '0'),
+      revenue: Number(product.revenue) || 0,
     }));
 
     return NextResponse.json({
-      totalRevenue: parseFloat(totalRevenue).toFixed(2),
+      totalRevenue: Number(totalRevenue) || 0,
       totalInvoices,
       totalPatients,
       lowStockItems,

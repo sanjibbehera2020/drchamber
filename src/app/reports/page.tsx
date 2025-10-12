@@ -14,17 +14,8 @@ import {
   Legend,
 } from 'chart.js';
 
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend
-);
-
-const INR_CONVERSION_RATE = 83.0; // 1 USD = 83 INR (placeholder)
+// Register Chart.js components used by the Line chart
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
 
 interface ReportStats {
   totalRevenue: string;
@@ -60,7 +51,7 @@ export default function Reports() {
     if (!reportStats) return;
 
     let csvContent = 'Report Type,Value\n';
-    csvContent += `Total Revenue,${(parseFloat(reportStats.totalRevenue) * INR_CONVERSION_RATE).toFixed(2)}\n`;
+  csvContent += `Total Revenue,${(parseFloat(reportStats.totalRevenue)).toFixed(2)}\n`;
     csvContent += `Total Invoices,${reportStats.totalInvoices}\n`;
     csvContent += `Total Patients,${reportStats.totalPatients}\n`;
     csvContent += `Low Stock Items,${reportStats.lowStockItems}\n`;
@@ -68,13 +59,13 @@ export default function Reports() {
     csvContent += '\nSales Trends\n';
     csvContent += 'Month,Monthly Sales\n';
     reportStats.salesTrends.forEach(trend => {
-      csvContent += `${trend.month},${(trend.monthlySales * INR_CONVERSION_RATE).toFixed(2)}\n`;
+  csvContent += `${trend.month},${(trend.monthlySales).toFixed(2)}\n`;
     });
 
     csvContent += '\nTop Products\n';
     csvContent += 'Product Name,Units Sold,Revenue\n';
     reportStats.topProducts.forEach(product => {
-      csvContent += `${product.product_name},${product.totalSold},${(product.revenue * INR_CONVERSION_RATE).toFixed(2)}\n`;
+  csvContent += `${product.product_name},${product.totalSold},${(product.revenue).toFixed(2)}\n`;
     });
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -115,7 +106,7 @@ export default function Reports() {
     responsive: true,
     plugins: {
       legend: {
-        position: 'top',
+        position: 'top' as const,
       },
       title: {
         display: true,
@@ -123,13 +114,14 @@ export default function Reports() {
       },
       tooltip: {
         callbacks: {
-          label: function(context: any) {
-            let label = context.dataset.label || '';
+          label: function(context: unknown) {
+            const ctx = context as { dataset?: { label?: string }; parsed?: { y?: number } };
+            let label = ctx.dataset?.label || '';
             if (label) {
               label += ': ';
             }
-            if (context.parsed.y !== null) {
-              label += `₹${(context.parsed.y * INR_CONVERSION_RATE).toFixed(2)}`;
+            if (ctx.parsed && typeof ctx.parsed.y === 'number') {
+              label += `\u20b9${(ctx.parsed.y).toFixed(2)}`;
             }
             return label;
           }
@@ -199,7 +191,7 @@ export default function Reports() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-600">Total Revenue</p>
-                  <p className="text-2xl font-bold text-gray-900">₹{(parseFloat(reportStats.totalRevenue) * INR_CONVERSION_RATE).toFixed(2)}</p>
+                  <p className="text-2xl font-bold text-gray-900">₹{(parseFloat(reportStats.totalRevenue)).toFixed(2)}</p>
                   <p className="text-sm text-green-600 flex items-center">
                     <TrendingUp className="mr-1" size={14} />
                     +12% from last month
@@ -268,7 +260,7 @@ export default function Reports() {
                         <p className="text-sm text-gray-600">Sold: {product.totalSold} units</p>
                       </div>
                     </div>
-                    <p className="font-semibold text-gray-900">₹{(product.revenue * INR_CONVERSION_RATE).toFixed(2)}</p>
+                    <p className="font-semibold text-gray-900">₹{(product.revenue).toFixed(2)}</p>
                   </div>
                 ))}
               </div>

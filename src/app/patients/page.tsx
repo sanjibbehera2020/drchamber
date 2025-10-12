@@ -89,7 +89,7 @@ export default function Patients() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
-    const newFormErrors = { name: '', email: '', phone: '' };
+  const newFormErrors = { name: '', email: '', phone: '', address: '', date_of_entry: '' };
     let hasErrors = false;
 
     if (!formData.name) {

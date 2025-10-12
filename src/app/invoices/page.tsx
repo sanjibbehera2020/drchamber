@@ -42,7 +42,7 @@ interface Doctor {
   charges: number;
 }
 
-const INR_CONVERSION_RATE = 83.0; // 1 USD = 83 INR (placeholder)
+// Prices are stored in INR in the database. Do not convert on the client.
 
 export default function Invoices() {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
@@ -96,13 +96,27 @@ export default function Invoices() {
   useEffect(() => {
     fetch('/api/products')
       .then(res => res.json())
-      .then(data => setProducts(Array.isArray(data) ? data.map((p: any) => ({ ...p, price: parseFloat(p.price) })) : []));
+      .then(data => setProducts(Array.isArray(data) ? data.map((d: unknown) => {
+        const r = d as Record<string, unknown>;
+        return {
+          id: String(r.id ?? ''),
+          name: String(r.name ?? ''),
+          price: Number(r.price ?? 0),
+        } as Product;
+      }) : []));
   }, []);
 
   useEffect(() => {
     fetch('/api/doctors')
       .then(res => res.json())
-      .then(data => setDoctors(Array.isArray(data) ? data.map((d: any) => ({ ...d, charges: parseFloat(d.charges) })) : []));
+      .then(data => setDoctors(Array.isArray(data) ? data.map((d: unknown) => {
+        const r = d as Record<string, unknown>;
+        return {
+          id: String(r.id ?? ''),
+          name: String(r.name ?? ''),
+          charges: Number(r.charges ?? 0),
+        } as Doctor;
+      }) : []));
   }, []);
 
   const filteredInvoices = invoices.filter(invoice => {
@@ -143,12 +157,12 @@ export default function Invoices() {
       invoiceId: invoice.invoice_id_string,
       patientId: invoice.patient_id,
       date: invoice.date,
-      amount: (invoice.total * INR_CONVERSION_RATE).toFixed(2),
+      amount: (parseFloat(invoice.total?.toString() || '0')).toFixed(2),
       status: invoice.status
     });
     setInvoiceItems(invoice.items.map(item => ({
       ...item,
-      price: parseFloat(item.price as any) // Ensure price is a number
+      price: Number(item.price) || 0 // Ensure price is a number
     })));
     setItemForm({
       item_name: '',
@@ -217,18 +231,20 @@ export default function Invoices() {
       patient_id: formData.patientId, // Changed to patient_id to match API
       date: formData.date,
       status: formData.status,
-      items: invoiceItems.map(item => ({
+        items: invoiceItems.map(item => ({
         product_id: item.product_id || null,
         doctor_id: item.doctor_id || null,
         item_name: item.item_name,
         quantity: item.quantity,
-        price: item.price / INR_CONVERSION_RATE, // Convert INR to USD for backend
+        // price is sent in INR and stored as INR in the DB
+        price: item.price,
         item_type: item.item_type,
       })),
     };
 
     // Calculate total for display purposes (not sent to API directly anymore)
-    const calculatedTotalDisplay = invoiceItems.reduce((sum, item) => sum + item.quantity * item.price, 0);
+    // calculatedTotalDisplay intentionally unused (kept for debugging); prefix with _ to satisfy linter
+    const _calculatedTotalDisplay = invoiceItems.reduce((sum, item) => sum + item.quantity * item.price, 0);
 
     if (editingInvoice) {
       const res = await fetch(`/api/invoices?id=${editingInvoice.id}`, {
@@ -363,7 +379,7 @@ export default function Invoices() {
     const headers = ["ID", "Invoice ID String", "Patient ID", "Date", "Total", "Status", "Item Name", "Item Type", "Quantity", "Item Price"];
     let csvContent = headers.join(',') + '\n';
 
-    invoices.forEach(invoice => {
+  invoices.forEach(invoice => {
       if (invoice.items && invoice.items.length > 0) {
         invoice.items.forEach(item => {
           const row = [
@@ -371,12 +387,12 @@ export default function Invoices() {
             invoice.invoice_id_string,
             invoice.patient_id,
             invoice.date,
-            (parseFloat(invoice.total?.toString() || '0') * INR_CONVERSION_RATE).toFixed(2),
+            (parseFloat(invoice.total?.toString() || '0')).toFixed(2),
             invoice.status,
             item.item_name,
             item.item_type,
             item.quantity,
-            (item.price * INR_CONVERSION_RATE).toFixed(2),
+            (parseFloat(item.price?.toString() || '0')).toFixed(2),
           ];
           csvContent += row.map(field => `"${field}"`).join(',') + '\n';
         });
@@ -387,7 +403,7 @@ export default function Invoices() {
           invoice.invoice_id_string,
           invoice.patient_id,
           invoice.date,
-          (parseFloat(invoice.total?.toString() || '0') * INR_CONVERSION_RATE).toFixed(2),
+          (parseFloat(invoice.total?.toString() || '0')).toFixed(2),
           invoice.status,
           'N/A', 'N/A', 'N/A', 'N/A' // Placeholder for item details
         ];
@@ -408,7 +424,8 @@ export default function Invoices() {
     }
   };
 
-  const getStatusColor = (status: string) => {
+  // Status color helper (kept for potential future use) - prefixed to avoid unused-var lint
+  const _getStatusColor = (status: string) => {
     switch (status) {
       case 'Paid': return 'bg-green-100 text-green-800';
       case 'Pending': return 'bg-yellow-100 text-yellow-800';
@@ -441,8 +458,8 @@ export default function Invoices() {
                 <td style="padding: 8px; border: 1px solid #ddd;">${item.item_name}</td>
                 <td style="padding: 8px; border: 1px solid #ddd;">${item.item_type === 'medicine' ? 'Medicine' : 'Doctor Service'}</td>
                 <td style="padding: 8px; border: 1px solid #ddd;">${item.quantity}</td>
-                <td style="padding: 8px; border: 1px solid #ddd; text-align: right;">₹${(item.price * INR_CONVERSION_RATE).toFixed(2)}</td>
-                <td style="padding: 8px; border: 1px solid #ddd; text-align: right;">₹${(item.quantity * item.price * INR_CONVERSION_RATE).toFixed(2)}</td>
+                <td style="padding: 8px; border: 1px solid #ddd; text-align: right;">₹${(Number(item.price ?? 0)).toFixed(2)}</td>
+                <td style="padding: 8px; border: 1px solid #ddd; text-align: right;">₹${(Number(item.quantity ?? 0) * Number(item.price ?? 0)).toFixed(2)}</td>
               </tr>
             `).join('')}
           </tbody>
@@ -469,7 +486,7 @@ export default function Invoices() {
         </div>
         ${itemsHtml}
         <div style="text-align: right; margin-top: 30px; font-size: 1.2rem; font-weight: bold; border-top: 1px solid #eee; padding-top: 10px;">
-          Total Amount: ₹${(parseFloat(invoice.total?.toString() || '0') * INR_CONVERSION_RATE).toFixed(2)}
+          Total Amount: ₹${(parseFloat(invoice.total?.toString() || '0')).toFixed(2)}
         </div>
         <div style="text-align: center; margin-top: 50px; font-size: 0.8rem; color: #777;">
           Thank you for your business!
@@ -575,7 +592,7 @@ export default function Invoices() {
                       <td className="p-4 text-gray-900 font-medium">{invoice.invoice_id_string}</td>
                       <td className="p-4 text-gray-900">{patients.find(p => p.id === invoice.patient_id)?.name || 'N/A'}</td>
                       <td className="p-4 text-gray-600">{invoice.date}</td>
-                      <td className="p-4 text-gray-900 font-semibold">₹{(parseFloat(invoice.total?.toString() || '0') * INR_CONVERSION_RATE).toFixed(2)}</td>
+                      <td className="p-4 text-gray-900 font-semibold">₹{(parseFloat(invoice.total?.toString() || '0')).toFixed(2)}</td>
                       <td className="p-4">
                         <button
                           onClick={() => handleEditInvoice(invoice)}
@@ -610,8 +627,8 @@ export default function Invoices() {
                 <ul className="space-y-2">
                   {invoiceItems.map((item, itemIndex) => (
                     <li key={item.id || itemIndex} className="flex justify-between items-center bg-gray-50 p-2 rounded-lg">
-                      <span>{item.item_name} ({item.quantity} x ₹{(item.price * INR_CONVERSION_RATE).toFixed(2)})</span>
-                      <span className="font-medium">₹{(item.quantity * item.price * INR_CONVERSION_RATE).toFixed(2)}</span>
+                      <span>{item.item_name} ({item.quantity} x ₹{(item.price).toFixed(2)})</span>
+                      <span className="font-medium">₹{(item.quantity * item.price).toFixed(2)}</span>
                     </li>
                   ))}
                 </ul>
@@ -782,7 +799,7 @@ export default function Invoices() {
                       {invoiceItems.map((item, index) => (
                         <li key={item.id || index} className="flex justify-between items-center bg-white p-3 rounded-lg shadow-sm border border-gray-200">
                           <span>
-                            {item.item_name} ({item.quantity} x ₹{(item.price * INR_CONVERSION_RATE).toFixed(2)}) - Type: {item.item_type === 'medicine' ? 'Medicine' : 'Doctor Service'}
+                            {item.item_name} ({item.quantity} x ₹{(item.price).toFixed(2)}) - Type: {item.item_type === 'medicine' ? 'Medicine' : 'Doctor Service'}
                           </span>
                           <button
                             type="button"
@@ -795,7 +812,7 @@ export default function Invoices() {
                       ))}
                     </ul>
                     <div className="text-right mt-4 text-lg font-bold text-gray-900">
-                      Total: ₹{(invoiceItems.reduce((sum, item) => sum + item.quantity * item.price, 0) * INR_CONVERSION_RATE).toFixed(2)}
+                      Total: ₹{(invoiceItems.reduce((sum, item) => sum + item.quantity * item.price, 0)).toFixed(2)}
                     </div>
                   </div>
                 )}

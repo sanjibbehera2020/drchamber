@@ -22,7 +22,7 @@ interface Transaction {
   date: string;
 }
 
-const INR_CONVERSION_RATE = 83.0; // 1 USD = 83 INR (placeholder)
+// Prices are stored in INR in the database. No conversion required here.
 
 export default function Transactions() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -191,7 +191,7 @@ export default function Transactions() {
             <label className="block text-sm font-medium text-gray-700 mb-1">Product</label>
             <select name="product" value={form.product} onChange={handleChange} className="w-full px-3 py-2 border rounded-lg" required>
               <option value="">Select Product</option>
-              {products.map((p, i) => (
+              {products.map((p) => (
                 <option key={p.id} value={p.name}>{p.name}</option>
               ))}
             </select>

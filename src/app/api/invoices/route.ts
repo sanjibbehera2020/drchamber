@@ -7,8 +7,8 @@ export const dynamic = "force-static";
 
 export async function GET() {
   try {
-    const [invoicesRows] = await db.query<RowDataPacket[]>('SELECT id, patient_id, date, total, status, invoice_id_string FROM invoices');
-    const invoices = invoicesRows as any[]; // Type assertion for easier manipulation
+  const [invoicesRows] = await db.query<RowDataPacket[]>('SELECT id, patient_id, date, total, status, invoice_id_string FROM invoices');
+  const invoices = invoicesRows as RowDataPacket[];
 
     if (invoices.length === 0) {
       return NextResponse.json([]);
@@ -16,7 +16,7 @@ export async function GET() {
 
     // Fetch all invoice items in one go
     const invoiceIds = invoices.map(invoice => invoice.id);
-    const [itemsRows] = await db.query<RowDataPacket[]>(
+  const [itemsRows] = await db.query<RowDataPacket[]>(
       `SELECT
          ii.id, ii.invoice_id, ii.product_id, ii.doctor_id, ii.item_name, ii.quantity, ii.price, ii.item_type,
          p.name AS product_name, d.name AS doctor_name
@@ -26,7 +26,7 @@ export async function GET() {
        WHERE ii.invoice_id IN (?)`,
       [invoiceIds]
     );
-    const items = itemsRows as any[];
+  const items = itemsRows;
 
     // Map items to their respective invoices
     const invoicesWithItems = invoices.map(invoice => ({
@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
     const invoiceId = result.insertId;
 
     // Insert invoice items
-    const itemPromises = items.map((item: any) =>
+    const itemPromises = items.map((item: RowDataPacket) =>
       db.query(
         'INSERT INTO invoice_items (invoice_id, product_id, doctor_id, item_name, quantity, price, item_type) VALUES (?, ?, ?, ?, ?, ?, ?)',
         [invoiceId, item.product_id || null, item.doctor_id || null, item.item_name, item.quantity, item.price, item.item_type]
@@ -125,7 +125,7 @@ export async function PUT(req: NextRequest) {
     await db.query('DELETE FROM invoice_items WHERE invoice_id = ?', [id]);
 
     // Insert new invoice items
-    const itemPromises = items.map((item: any) =>
+    const itemPromises = items.map((item: RowDataPacket) =>
       db.query(
         'INSERT INTO invoice_items (invoice_id, product_id, doctor_id, item_name, quantity, price, item_type) VALUES (?, ?, ?, ?, ?, ?, ?)',
         [id, item.product_id || null, item.doctor_id || null, item.item_name, item.quantity, item.price, item.item_type]

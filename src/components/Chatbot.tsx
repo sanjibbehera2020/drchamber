@@ -23,13 +23,13 @@ const Chatbot: React.FC = () => {
     let botResponseText = "";
 
     if (lowerCaseInput.includes('inventory') || lowerCaseInput.includes('product')) {
-      botResponseText = await handleDatabaseQuery('inventory', input);
+      botResponseText = await handleDatabaseQuery('inventory');
     } else if (lowerCaseInput.includes('invoice')) {
-      botResponseText = await handleDatabaseQuery('invoice', input);
+      botResponseText = await handleDatabaseQuery('invoice');
     } else if (lowerCaseInput.includes('patient')) {
-      botResponseText = await handleDatabaseQuery('patient', input);
+      botResponseText = await handleDatabaseQuery('patient');
     } else if (lowerCaseInput.includes('report') || lowerCaseInput.includes('analytics')) {
-      botResponseText = await handleDatabaseQuery('report', input);
+      botResponseText = await handleDatabaseQuery('report');
     } else {
       try {
         botResponseText = await sendMessage(input);
@@ -44,7 +44,7 @@ const Chatbot: React.FC = () => {
     setLoading(false);
   };
 
-  const handleDatabaseQuery = async (type: string, query: string): Promise<string> => {
+  const handleDatabaseQuery = async (type: string): Promise<string> => {
     let apiUrl = '';
     let responseText = '';
 
@@ -76,12 +76,19 @@ const Chatbot: React.FC = () => {
       if (Array.isArray(data)) {
         if (data.length > 0) {
           responseText = `Here are some ${type} details:\n`;
-          data.slice(0, 5).forEach((item: any) => {
-            responseText += `- ID: ${item.id}, Name: ${item.name || item.invoice_id_string || item.product_name || 'N/A'}\n`;
+          data.slice(0, 5).forEach((rawItem: unknown) => {
+            const item = (rawItem as Record<string, unknown>) || {};
+            const id = item.id ?? 'N/A';
+            const name = (item.name as string) || (item.invoice_id_string as string) || (item.product_name as string) || 'N/A';
+            responseText += `- ID: ${id}, Name: ${name}\n`;
             if (type === 'invoice') {
-              responseText += `  - Total: ${item.total}, Status: ${item.status}\n`;
+              const totalVal = Number(item.total ?? 0);
+              const status = String(item.status ?? 'N/A');
+              responseText += `  - Total: \u20b9${totalVal.toFixed(2)}, Status: ${status}\n`;
             } else if (type === 'inventory') {
-              responseText += `  - Quantity: ${item.quantity}, Price: ${item.price}\n`;
+              const quantity = Number(item.quantity ?? 0);
+              const priceVal = Number(item.price ?? 0);
+              responseText += `  - Quantity: ${quantity}, Price: \u20b9${priceVal.toFixed(2)}\n`;
             }
           });
           if (data.length > 5) {
@@ -93,18 +100,25 @@ const Chatbot: React.FC = () => {
       } else if (typeof data === 'object' && data !== null) {
         // For reports API which returns an object
         responseText = `Here is a summary of your reports:\n`;
-        responseText += `- Total Revenue: $${data.totalRevenue}\n`;
-        responseText += `- Total Invoices: ${data.totalInvoices}\n`;
-        responseText += `- Total Patients: ${data.totalPatients}\n`;
-        responseText += `- Low Stock Items: ${data.lowStockItems}\n`;
+        responseText += `- Total Revenue: ₹${Number(data.totalRevenue ?? 0).toFixed(2)}\n`;
+        responseText += `- Total Invoices: ${Number(data.totalInvoices ?? 0)}\n`;
+        responseText += `- Total Patients: ${Number(data.totalPatients ?? 0)}\n`;
+        responseText += `- Low Stock Items: ${Number(data.lowStockItems ?? 0)}\n`;
         responseText += '- Sales Trends: ';
-        data.salesTrends.forEach((trend: any) => {
-          responseText += `${trend.month}: $${trend.monthlySales.toFixed(2)}, `;
+        (data.salesTrends ?? []).forEach((trendRaw: unknown) => {
+          const trend = trendRaw as Record<string, unknown>;
+          const month = String(trend.month ?? 'N/A');
+          const monthlySales = Number(trend.monthlySales ?? 0);
+          responseText += `${month}: ₹${monthlySales.toFixed(2)}, `;
         });
         responseText += '\n';
         responseText += '- Top Products: ';
-        data.topProducts.forEach((product: any) => {
-          responseText += `${product.product_name} (Sold: ${product.totalSold}, Revenue: $${product.revenue.toFixed(2)}), `;
+        (data.topProducts ?? []).forEach((productRaw: unknown) => {
+          const product = productRaw as Record<string, unknown>;
+          const pname = String(product.product_name ?? 'N/A');
+          const totalSold = Number(product.totalSold ?? 0);
+          const revenue = Number(product.revenue ?? 0);
+          responseText += `${pname} (Sold: ${totalSold}, Revenue: ₹${revenue.toFixed(2)}), `;
         });
         responseText += '\n';
       } else {

@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { db } from '../../lib/db';
 import { RowDataPacket } from 'mysql2/promise';
 
@@ -34,7 +34,7 @@ export async function GET() {
     return NextResponse.json({
       totalProducts,
       totalInvoices,
-      totalRevenue: parseFloat(totalRevenue as any) || 0, // Ensure totalRevenue is a number
+      totalRevenue: Number(totalRevenue) || 0, // Ensure totalRevenue is a number
       totalPatients,
       lowStockItems,
       pendingInvoices,
